@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swiggy Group Order</title>
+<style>
+  :root{
+    --orange:#FC8019;
+    --orange-dark:#e86f0c;
+    --orange-light:#FFF3E8;
+    --orange-pale:#FFFAF5;
+    --ink:#1f1a17;
+    --muted:#7a7068;
+    --line:#f0e2d2;
+    --white:#ffffff;
+    --green:#1e9e4e;
+    --shadow: 0 8px 24px rgba(252,128,25,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    background: linear-gradient(180deg,#FFF8F0 0%, #FFFFFF 320px);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .app{
+    max-width:720px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 20px;
+    border-bottom:1px solid var(--line);
+    background:var(--white);
+    position:sticky;
+    top:0;
+    z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .logo{
+    width:40px;height:40px;border-radius:12px;
+    background:var(--orange);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    box-shadow:var(--shadow);
+  }
+  .brand .name{font-weight:800;font-size:17px;line-height:1.1;}
+  .brand .tag{font-size:10.5px;letter-spacing:0.06em;color:var(--orange);font-weight:700;}
+  .cart-chip{
+    background:var(--orange-light);
+    color:var(--orange-dark);
+    font-weight:700;
+    font-size:13px;
+    padding:8px 14px;
+    border-radius:20px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .back-row{
+    display:flex;align-items:center;gap:8px;
+    padding:16px 20px 0 20px;
+    color:var(--muted);
+    font-size:14px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .back-row:hover{color:var(--orange-dark);}
+  .step-eyebrow{
+    padding:14px 20px 0 20px;
+    color:var(--orange);
+    font-weight:800;
+    font-size:12px;
+    letter-spacing:0.08em;
+  }
+  .screen-title{
+    padding:4px 20px 0 20px;
+    font-size:26px;
+    font-weight:800;
+    margin:0;
+  }
+  .screen-sub{
+    padding:6px 20px 18px 20px;
+    color:var(--muted);
+    font-size:14.5px;
+    margin:0;
+  }
+  .content{flex:1; padding-bottom:40px;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    border:none;
+    border-radius:14px;
+    font-weight:800;
+    font-size:15.5px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, background .15s ease;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{
+    background:var(--orange);
+    color:#fff;
+    box-shadow:0 10px 24px rgba(252,128,25,0.28);
+  }
+  .btn-primary:hover{background:var(--orange-dark);}
+  .btn-primary:disabled{
+    background:#f5c89a;
+    box-shadow:none;
+    cursor:not-allowed;
+  }
+  .btn-outline{
+    background:var(--white);
+    color:var(--ink);
+    border:1.5px solid var(--line);
+  }
+  .btn-outline:hover{border-color:var(--orange);}
+  .btn-ghost{
+    background:transparent;
+    border:1.5px dashed #f3c79a;
+    color:var(--orange-dark);
+  }
+
+  /* ---------- Screen 1: Home ---------- */
+  .home-hero{
+    text-align:center;
+    padding:48px 24px 28px;
+  }
+  .home-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--orange-light);
+    color:var(--orange-dark);
+    font-weight:700;
+    font-size:13px;
+    padding:7px 16px;
+    border-radius:20px;
+    margin-bottom:22px;
+  }
+  .home-hero h1{
+    font-size:42px;
+    line-height:1.1;
+    margin:0 0 6px 0;
+    font-weight:800;
+  }
+  .home-hero h1 .accent{color:var(--orange);}
+  .home-hero p{
+    color:var(--muted);
+    font-size:15.5px;
+    max-width:420px;
+    margin:14px auto 0;
+    line-height:1.55;
+  }
+  .home-actions{
+    padding:8px 24px 0;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .action-card{
+    width:100%;
+    text-align:left;
+    padding:20px 22px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .action-card .title{font-size:17px;font-weight:800;display:block;}
+  .action-card .sub{font-size:13px;font-weight:500;opacity:0.85;display:block;margin-top:2px;}
+  .action-card.primary .sub{color:#fff;opacity:0.85;}
+  .action-card.secondary .title{color:var(--ink);}
+  .action-card.secondary .sub{color:var(--muted);}
+  .action-icon{font-size:20px;}
+  .home-features{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:14px;
+    padding:36px 24px 8px;
+  }
+  .feature-card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+    text-align:center;
+    padding:18px 8px;
+  }
+  .feature-card .emoji{font-size:26px;display:block;margin-bottom:8px;}
+  .feature-card .label{font-size:12.5px;font-weight:700;color:var(--ink);}
+
+  /* ---------- Generic panel/card ---------- */
+  .panel{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px;
+  }
+  .grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    padding:0 20px;
+  }
+  @media (max-width:560px){
+    .grid-2{grid-template-columns:1fr;}
+    .home-features{grid-template-columns:1fr 1fr;}
+  }
+  .field-label{
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:0.06em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin-bottom:8px;
+    display:block;
+  }
+  .text-input{
+    width:100%;
+    padding:14px 16px;
+    border:none;
+    background:var(--orange-light);
+    border-radius:10px;
+    font-size:15px;
+    font-family:inherit;
+    color:var(--ink);
+    margin-bottom:16px;
+  }
+  .text-input::placeholder{color:#c79a6e;}
+  .text-input:focus{outline:2px solid var(--orange);}
+  .invite-row{display:flex;gap:10px;margin-bottom:14px;}
+  .invite-row .text-input{margin-bottom:0;flex:1;}
+  .icon-btn{
+    width:48px;height:48px;flex-shrink:0;
+    border-radius:10px;
+    background:var(--orange);
+    color:#fff;
+    font-size:20px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn:hover{background:var(--orange-dark);}
+  .pill-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .member-pill{
+    display:flex;align-items:center;gap:8px;
+    background:var(--orange-light);
+    padding:7px 14px 7px 7px;
+    border-radius:24px;
+    font-size:13.5px;
+    font-weight:700;
+  }
+  .avatar{
+    width:26px;height:26px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:12px;font-weight:800;
+    flex-shrink:0;
+  }
+  .invite-link-box{
+    border:2px dashed #f3c79a;
+    border-radius:14px;
+    height:100%;
+    min-height:170px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .invite-link-box:hover{background:var(--orange-pale);}
+  .invite-link-box .link-icon{font-size:22px;}
+  .invite-link-box .link-text{color:var(--orange-dark);font-weight:800;font-size:14.5px;}
+  .invite-link-box.generated{
+    border-style:solid;
+    background:var(--orange-pale);
+  }
+  .invite-link-box .url{
+    font-size:12.5px;color:var(--muted);
+    background:#fff;padding:8px 12px;border-radius:8px;
+    border:1px solid var(--line);
+    word-break:break-all;
+    max-width:90%;
+  }
+  .panel-title-row{
+    display:flex;align-items:center;gap:8px;
+    font-size:11.5px;font-weight:800;letter-spacing:0.06em;
+    color:var(--muted);text-transform:uppercase;margin-bottom:14px;
+  }
+  .section-pad{padding:0 20px;}
+
+  /* ---------- Tabs (ordering as / restaurant) ---------- */
+  .tab-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .tab{
+    display:flex;align-items:center;gap:8px;
+    padding:9px 16px;
+    border-radius:24px;
+    border:1.5px solid var(--line);
+    background:var(--white);
+    font-weight:700;
+    font-size:13.5px;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .tab.active{
+    background:var(--orange);
+    border-color:var(--orange);
+    color:#fff;
+  }
+  .tab .avatar{width:22px;height:22px;font-size:11px;}
+  .restaurant-tab{
+    flex-direction:column;
+    align-items:flex-start;
+    border-radius:14px;
+    padding:14px 18px;
+    gap:2px;
+    min-width:140px;
+  }
+  .restaurant-tab .rname{font-weight:800;font-size:14.5px;}
+  .restaurant-tab .rmeta{font-size:12px;color:var(--muted);}
+  .restaurant-tab.active{border-color:var(--orange);background:var(--orange-pale);}
+  .restaurant-tab.active .rmeta{color:var(--orange-dark);}
+
+  .food-card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .food-emoji{
+    width:48px;height:48px;border-radius:10px;
+    background:var(--orange-light);
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;flex-shrink:0;
+  }
+  .food-info{flex:1;min-width:0;}
+  .food-info .fname{font-weight:800;font-size:15px;}
+  .food-info .fdesc{font-size:12.5px;color:var(--muted);margin:2px 0 6px;}
+  .food-info .fprice{font-weight:800;color:var(--orange-dark);font-size:14px;}
+  .add-btn{
+    background:var(--orange);
+    color:#fff;
+    border-radius:20px;
+    padding:9px 18px;
+    font-weight:800;
+    font-size:13.5px;
+    white-space:nowrap;
+  }
+  .add-btn:hover{background:var(--orange-dark);}
+  .qty-stepper{
+    display:flex;align-items:center;gap:10px;
+    background:var(--orange-light);
+    border-radius:20px;
+    padding:6px 8px;
+  }
+  .qty-stepper button{
+    width:26px;height:26px;border-radius:50%;
+    border:none;background:var(--orange);color:#fff;
+    font-weight:800;font-size:15px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .qty-stepper .qty-val{font-weight:800;min-width:14px;text-align:center;}
+
+  .sticky-bar{
+    position:sticky;bottom:0;
+    background:var(--ink);
+    color:#fff;
+    padding:18px 20px;
+    display:flex;align-items:center;justify-content:space-between;
+    border-radius:16px 16px 0 0;
+    margin-top:24px;
+  }
+  .sticky-bar .label{font-size:14px;color:#d8d2cc;}
+  .sticky-bar .label b{color:#fff;font-size:16px;}
+  .sticky-bar .btn-primary{padding:12px 22px;font-size:14.5px;}
+
+  /* ---------- Shared cart ---------- */
+  .member-cart{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  .member-cart .mhead{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .member-cart .mhead .who{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15.5px;}
+  .member-cart .mhead .amt{font-weight:800;color:var(--orange-dark);font-size:16px;}
+  .item-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 0;
+    border-top:1px solid var(--line);
+  }
+  .item-row .iname{font-size:14px;display:flex;align-items:center;gap:8px;}
+  .item-row .iright{display:flex;align-items:center;gap:14px;}
+  .item-row .iprice{font-size:14px;font-weight:700;color:var(--ink);min-width:48px;text-align:right;}
+
+  .bill-summary{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px;
+  }
+  .bill-row{display:flex;justify-content:space-between;font-size:14.5px;color:var(--muted);padding:6px 0;}
+  .bill-row.total{
+    color:var(--ink);font-weight:800;font-size:17px;
+    border-top:1px dashed var(--line);
+    margin-top:8px;padding-top:14px;
+  }
+  .split-box{
+    background:var(--orange-light);
+    border-radius:12px;
+    text-align:center;
+    padding:16px;
+    margin:18px 0;
+  }
+  .split-box .small{font-size:13px;color:var(--orange-dark);font-weight:600;}
+  .split-box .big{font-size:24px;font-weight:800;color:var(--orange-dark);margin-top:4px;}
+
+  /* ---------- Payment screen ---------- */
+  .your-share-box{
+    background:linear-gradient(135deg,#d9530c,#fc8019);
+    color:#fff;
+    border-radius:18px;
+    padding:24px 24px 20px;
+    margin-bottom:18px;
+  }
+  .your-share-box .lbl{font-size:13px;opacity:0.85;font-weight:600;}
+  .your-share-box .amt{font-size:38px;font-weight:800;margin:4px 0 16px;}
+  .collect-row{
+    background:rgba(255,255,255,0.16);
+    border-radius:10px;
+    padding:12px 16px;
+    display:flex;align-items:center;gap:12px;
+    font-size:14px;
+  }
+  .collect-row .ic{
+    width:32px;height:32px;border-radius:50%;
+    background:rgba(255,255,255,0.25);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:13px;
+  }
+  .status-row{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 18px;
+    margin-bottom:12px;
+  }
+  .status-row .who{display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px;}
+  .status-row .who .amt{font-size:12.5px;color:var(--muted);font-weight:600;display:block;}
+  .status-badge{
+    font-size:12.5px;font-weight:800;
+    padding:6px 12px;border-radius:20px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .status-badge.pending{background:#FFF1DE;color:#c47815;}
+  .status-badge.paid{background:#E6F6EA;color:var(--green);}
+
+  /* Payment modal */
+  .modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(31,26,23,0.55);
+    display:flex;align-items:center;justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .modal-card{
+    background:#fff;
+    border-radius:18px;
+    padding:26px;
+    width:100%;max-width:420px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.25);
+  }
+  .modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+  .modal-head .l{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;}
+  .modal-head .name{font-size:18px;font-weight:800;margin-top:2px;}
+  .modal-head .amt-lbl{font-size:12px;color:var(--muted);text-align:right;font-weight:700;}
+  .modal-head .amt-val{font-size:20px;font-weight:800;color:var(--orange-dark);text-align:right;}
+  .upi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+  .upi-opt{
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    cursor:pointer;
+    font-weight:700;font-size:13px;
+  }
+  .upi-opt.selected{border-color:var(--orange);background:var(--orange-pale);}
+  .upi-opt .badge{
+    width:32px;height:32px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:14px;
+  }
+  .modal-actions{display:flex;gap:12px;margin-top:6px;}
+  .modal-actions .btn{flex:1;padding:14px;}
+
+  /* ---------- Confirmation ---------- */
+  .confirm-wrap{
+    text-align:center;
+    padding:50px 24px 30px;
+  }
+  .confirm-icon{
+    width:84px;height:84px;border-radius:50%;
+    background:var(--orange-light);
+    display:flex;align-items:center;justify-content:center;
+    font-size:42px;
+    margin:0 auto 22px;
+  }
+  .confirm-icon.success{background:#E6F6EA;}
+  .confirm-wrap h2{font-size:24px;font-weight:800;margin:0 0 8px;}
+  .confirm-wrap p{color:var(--muted);font-size:14.5px;max-width:340px;margin:0 auto;}
+  .all-paid-list{padding:24px 20px 0;}
+  .order-summary-box{
+    background:var(--white);border:1px solid var(--line);
+    border-radius:16px;padding:20px;margin:20px;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px;left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:#fff;
+    padding:13px 22px;
+    border-radius:30px;
+    font-size:14px;font-weight:600;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    z-index:200;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+  .footer-nav{
+    display:flex;justify-content:space-between;
+    padding:18px 20px 30px;
+  }
+  .footer-nav .btn{padding:13px 22px;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const AVATAR_COLORS = {
+  You:'#FC8019', friend:'#3DA5D9'
+};
+function initials(name){ return name.trim().charAt(0).toUpperCase(); }
+function avatarColor(name){ return AVATAR_COLORS[name] || '#FC8019'; }
+
+const RESTAURANTS = [
+  { id:'burger', name:'Burger Stop', emoji:'🍔', cuisine:'American', rating:4.3,
+    items:[
+      {id:'cheeseburger', name:'Classic Cheeseburger', desc:'Beef patty, cheddar, pickles', price:199, emoji:'🍔'},
+      {id:'fries', name:'Crispy Fries', desc:'Golden, salted, perfect', price:99, emoji:'🍟'},
+      {id:'shake', name:'Chocolate Shake', desc:'Thick and creamy', price:149, emoji:'🥤'},
+    ]},
+  { id:'pizza', name:'Pizza Junction', emoji:'🍕', cuisine:'Italian', rating:4.5,
+    items:[
+      {id:'pepperoni', name:'Pepperoni Pizza', desc:'Loaded with pepperoni & mozzarella', price:379, emoji:'🍕'},
+      {id:'garlic-bread', name:'Garlic Bread', desc:'Buttery, herby, toasted', price:129, emoji:'🥖'},
+      {id:'coke', name:'Coke (500ml)', desc:'Chilled and fizzy', price:60, emoji:'🥤'},
+    ]},
+  { id:'curry', name:'Curry House', emoji:'🍛', cuisine:'Indian', rating:4.6,
+    items:[
+      {id:'butter-chicken', name:'Butter Chicken', desc:'Rich tomato & butter gravy', price:329, emoji:'🍛'},
+      {id:'paneer-tikka', name:'Paneer Tikka', desc:'Smoky tandoor-grilled paneer', price:249, emoji:'🧀'},
+      {id:'naan', name:'Butter Naan', desc:'Soft, fresh from the tandoor', price:49, emoji:'🫓'},
+    ]},
+];
+
+const state = {
+  screen:'home',
+  groupName:'Friday Night Feast',
+  members:['You'],
+  newMemberInput:'',
+  inviteGenerated:false,
+  orderingAs:'You',
+  activeRestaurant:'burger',
+  // cart[member] = { itemId: qty }
+  cart:{ You:{}, pooja:{}, priya:{} },
+  payments:{}, // member -> 'pending' | 'paid'
+  payModalFor:null,
+  selectedUpi:'gpay',
+};
+
+function findItem(itemId){
+  for(const r of RESTAURANTS){
+    const it = r.items.find(i=>i.id===itemId);
+    if(it) return it;
+  }
+  return null;
+}
+function memberTotal(member){
+  const cart = state.cart[member] || {};
+  return Object.entries(cart).reduce((sum,[id,qty])=>{
+    const item = findItem(id);
+    return sum + (item ? item.price*qty : 0);
+  },0);
+}
+function cartItemCount(){
+  return Object.values(state.cart).reduce((sum,c)=>sum+Object.values(c).reduce((a,b)=>a+b,0),0);
+}
+function subtotal(){
+  return state.members.reduce((sum,m)=>sum+memberTotal(m),0);
+}
+function deliveryFee(){ return state.members.length ? 39 : 0; }
+function taxes(){ return Math.round(subtotal()*0.05); }
+function totalBill(){ return subtotal()+deliveryFee()+taxes(); }
+function perPersonShare(){
+  const n = state.members.length || 1;
+  return Math.round(totalBill()/n);
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function go(screen){
+  state.screen = screen;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function avatarHtml(name, size){
+  const s = size || 26;
+  return `<div class="avatar" style="width:${s}px;height:${s}px;font-size:${Math.round(s*0.46)}px;background:${avatarColor(name)}">${initials(name)}</div>`;
+}
+
+/* ---------------- SCREEN RENDERERS ---------------- */
+
+function renderTopbar(cartCount){
+  return `
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">🍴</div>
+        <div>
+          <div class="name">Swiggy</div>
+          <div class="tag">GROUP ORDER</div>
+        </div>
+      </div>
+      ${cartCount!=null ? `<div class="cart-chip">🛍️ ${cartCount} item${cartCount===1?'':'s'}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderHome(){
+  return `
+    ${renderTopbar(null)}
+    <div class="content">
+      <div class="home-hero">
+        <span class="home-badge">✨ Order together, split easily</span>
+        <h1>Hungry together?<br><span class="accent">Order together.</span></h1>
+        <p>Start a group order, invite your friends, and let everyone pick what they love. We'll split the bill.</p>
+      </div>
+      <div class="home-actions">
+        <button class="btn action-card primary" style="background:var(--orange);box-shadow:0 10px 24px rgba(252,128,25,0.28);" onclick="go('create')">
+          <span>
+            <span class="title" style="color:#fff;">Start Group Order</span>
+            <span class="sub">Create a new shared cart</span>
+          </span>
+          <span class="action-icon">＋</span>
+        </button>
+        <button class="btn action-card secondary btn-outline" onclick="handleJoinExisting()">
+          <span>
+            <span class="title">Join Existing Group</span>
+            <span class="sub">Got an invite link? Hop in</span>
+          </span>
+          <span class="action-icon">🔗</span>
+        </button>
+      </div>
+      <div class="home-features">
+        <div class="feature-card"><span class="emoji">👥</span><span class="label">Invite friends</span></div>
+        <div class="feature-card"><span class="emoji">🍕</span><span class="label">Pick favorites</span></div>
+        <div class="feature-card"><span class="emoji">💸</span><span class="label">Split the bill</span></div>
+      </div>
+    </div>
+  `;
+}
+
+function handleJoinExisting(){
+  showToast("This is a frontend-only prototype — group joining isn't wired up yet.");
+}
+
+function renderCreateGroup(){
+  const memberPills = state.members.map(m=>`
+    <div class="member-pill">${avatarHtml(m,26)} ${m}</div>
+  `).join('');
+
+  return `
+    ${renderTopbar(cartItemCount())}
+    <div class="back-row" onclick="go('home')">← Back</div>
+    <div class="step-eyebrow">STEP 1 OF 5</div>
+    <h2 class="screen-title">Create your group</h2>
+    <p class="screen-sub">Name your feast and invite your crew.</p>
+    <div class="content">
+      <div class="grid-2">
+        <div class="panel">
+          <span class="field-label">Group Name</span>
+          <input class="text-input" value="${state.groupName}" oninput="state.groupName=this.value" placeholder="e.g. Friday Night Feast">
+          <span class="field-label">Invite Friends</span>
+          <div class="invite-row">
+            <input class="text-input" id="friendInput" placeholder="Friend's name" oninput="state.newMemberInput=this.value" onkeydown="if(event.key==='Enter')addMember()">
+            <button class="icon-btn" onclick="addMember()">＋</button>
+          </div>
+          <div class="pill-row">${memberPills}</div>
+        </div>
+        <div class="panel">
+          <div class="panel-title-row">🔗 Invite Link</div>
+          ${state.inviteGenerated ? `
+            <div class="invite-link-box generated">
+              <span class="link-icon">✅</span>
+              <span class="link-text">Link ready to share</span>
+              <span class="url">swiggy-group.app/join/fnf-7k2x</span>
+            </div>
+          ` : `
+            <div class="invite-link-box" onclick="generateInvite()">
+              <span class="link-icon">🔗</span>
+              <span class="link-text">Generate Invite Link</span>
+            </div>
+          `}
+        </div>
+      </div>
+      <div class="section-pad" style="margin-top:24px;">
+        <button class="btn btn-primary" style="width:100%;padding:18px;" onclick="go('menu')">Browse menu →</button>
+      </div>
+    </div>
+  `;
+}
+
+function addMember(){
+  const input = document.getElementById('friendInput');
+  const name = (state.newMemberInput || '').trim();
+  if(!name) return;
+  if(state.members.includes(name)){ showToast(`${name} is already in the group.`); return; }
+  state.members.push(name);
+  state.cart[name] = {};
+  state.newMemberInput = '';
+  render();
+  showToast(`${name} added to the group.`);
+}
+
+function generateInvite(){
+  state.inviteGenerated = true;
+  render();
+  showToast('Invite link generated!');
+}
+
+function renderMenu(){
+  const restTabs = RESTAURANTS.map(r=>`
+    <div class="restaurant-tab ${state.activeRestaurant===r.id?'active':''}" onclick="state.activeRestaurant='${r.id}';render()">
+      <span class="rname">${r.emoji} ${r.name}</span>
+      <span class="rmeta">${r.cuisine} • ${r.rating}★</span>
+    </div>
+  `).join('');
+
+  const restaurant = RESTAURANTS.find(r=>r.id===state.activeRestaurant);
+  const myCart = state.cart[state.orderingAs] || {};
+
+  const memberTabs = state.members.map(m=>`
+    <div class="tab ${state.orderingAs===m?'active':''}" onclick="state.orderingAs='${m}';render()">
+      ${avatarHtml(m,22)} ${m}
+    </div>
+  `).join('');
+
+  const foodCards = restaurant.items.map(item=>{
+    const qty = myCart[item.id] || 0;
+    return `
+      <div class="food-card">
+        <div class="food-emoji">${item.emoji}</div>
+        <div class="food-info">
+          <div class="fname">${item.name}</div>
+          <div class="fdesc">${item.desc}</div>
+          <div class="fprice">₹${item.price}</div>
+        </div>
+        ${qty>0 ? `
+          <div class="qty-stepper">
+            <button onclick="changeQty('${item.id}',-1)">−</button>
+            <span class="qty-val">${qty}</span>
+            <button onclick="changeQty('${item.id}',1)">+</button>
+          </div>
+        ` : `<button class="add-btn" onclick="changeQty('${item.id}',1)">Add</button>`}
+      </div>
+    `;
+  }).join('');
+
+  const myItemCount = Object.values(myCart).reduce((a,b)=>a+b,0);
+
+  return `
+    ${renderTopbar(cartItemCount())}
+    <div class="back-row" onclick="go('create')">← Back</div>
+    <div class="step-eyebrow">STEP 2 OF 5</div>
+    <h2 class="screen-title">Pick your favorites</h2>
+    <p class="screen-sub">Each member adds their own items.</p>
+    <div class="content">
+      <div class="section-pad" style="margin-bottom:18px;">
+        <div class="panel-title-row">Ordering as</div>
+        <div class="tab-row">${memberTabs}</div>
+      </div>
+      <div class="section-pad" style="margin-bottom:18px;">
+        <div class="tab-row">${restTabs}</div>
+      </div>
+      <div class="section-pad" style="display:flex;flex-direction:column;gap:14px;">
+        ${foodCards}
+      </div>
+      <div class="section-pad">
+        <div class="sticky-bar">
+          <span class="label">Your items: <b>${myItemCount}</b></span>
+          <button class="btn btn-primary" onclick="go('cart')">View shared cart →</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function changeQty(itemId, delta){
+  const cart = state.cart[state.orderingAs];
+  const current = cart[itemId] || 0;
+  const next = Math.max(0, current+delta);
+  if(next===0) delete cart[itemId];
+  else cart[itemId] = next;
+  render();
+}
+
+function renderCart(){
+  const memberBlocks = state.members.map(m=>{
+    const cart = state.cart[m] || {};
+    const entries = Object.entries(cart);
+    const total = memberTotal(m);
+    const rows = entries.length ? entries.map(([id,qty])=>{
+      const item = findItem(id);
+      return `
+        <div class="item-row">
+          <span class="iname">${item.emoji} ${item.name}</span>
+          <span class="iright">
+            <span class="qty-stepper" style="padding:4px 6px;">
+              <button onclick="changeQtyFor('${m}','${id}',-1)" style="width:22px;height:22px;font-size:13px;">−</button>
+              <span class="qty-val" style="font-size:13px;">${qty}</span>
+              <button onclick="changeQtyFor('${m}','${id}',1)" style="width:22px;height:22px;font-size:13px;">+</button>
+            </span>
+            <span class="iprice">₹${item.price*qty}</span>
+          </span>
+        </div>
+      `;
+    }).join('') : `<div class="item-row" style="color:var(--muted);font-size:13.5px;">No items added yet.</div>`;
+    return `
+      <div class="member-cart">
+        <div class="mhead">
+          <span class="who">${avatarHtml(m,28)} ${m}</span>
+          <span class="amt">₹${total}</span>
+        </div>
+        ${rows}
+      </div>
+    `;
+  }).join('');
+
+  return `
+    ${renderTopbar(cartItemCount())}
+    <div class="back-row" onclick="go('menu')">← Back to menu</div>
+    <div class="step-eyebrow">STEP 3 OF 5</div>
+    <h2 class="screen-title">Shared cart</h2>
+    <p class="screen-sub">Review what everyone ordered.</p>
+    <div class="content">
+      <div class="section-pad">
+        ${memberBlocks}
+        <div class="bill-summary">
+          <div class="bill-row"><span>Subtotal</span><span>₹${subtotal()}</span></div>
+          <div class="bill-row"><span>Delivery</span><span>₹${deliveryFee()}</span></div>
+          <div class="bill-row"><span>Taxes (5%)</span><span>₹${taxes()}</span></div>
+          <div class="bill-row total"><span>Total bill</span><span>₹${totalBill()}</span></div>
+          <div class="split-box">
+            <div class="small">Split equally between ${state.members.length}</div>
+            <div class="big">₹${perPersonShare()} / person</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:18px;margin-top:18px;" ${subtotal()===0?'disabled':''} onclick="goToPayment()">Proceed to payment →</button>
+      </div>
+    </div>
+  `;
+}
+
+function changeQtyFor(member, itemId, delta){
+  const cart = state.cart[member];
+  const current = cart[itemId] || 0;
+  const next = Math.max(0, current+delta);
+  if(next===0) delete cart[itemId];
+  else cart[itemId] = next;
+  render();
+}
+
+function goToPayment(){
+  state.members.forEach(m=>{ if(!state.payments[m]) state.payments[m]='pending'; });
+  go('payment');
+}
+
+function renderPayment(){
+  const share = perPersonShare();
+  const rows = state.members.map(m=>{
+    const status = state.payments[m] || 'pending';
+    return `
+      <div class="status-row">
+        <span class="who">${avatarHtml(m,32)} <span>${m}<span class="amt">₹${share}</span></span></span>
+        ${status==='paid'
+          ? `<span class="status-badge paid">✓ Paid</span>`
+          : `<span class="status-badge pending" style="cursor:pointer;" onclick="openPayModal('${m}')">⏱ Pending • Pay</span>`
+        }
+      </div>
+    `;
+  }).join('');
+
+  const allPaid = state.members.every(m=>state.payments[m]==='paid');
+
+  const modal = state.payModalFor ? renderPayModal() : '';
+
+  return `
+    ${renderTopbar(cartItemCount())}
+    <div class="back-row" onclick="go('cart')">← Back to cart</div>
+    <div class="step-eyebrow">STEP 4 OF 5</div>
+    <h2 class="screen-title">Split payment</h2>
+    <p class="screen-sub">Everyone pays for their own share via UPI.</p>
+    <div class="content">
+      <div class="section-pad">
+        <div class="your-share-box">
+          <div class="lbl">Your share</div>
+          <div class="amt">₹${share}</div>
+          <div class="collect-row">
+            <span class="ic">U</span>
+            <span>Collecting to <b>friends@upi</b></span>
+          </div>
+        </div>
+        ${rows}
+        ${allPaid
+          ? `<button class="btn btn-primary" style="width:100%;padding:18px;margin-top:10px;" onclick="go('confirm')">Continue →</button>`
+          : `<div class="panel" style="text-align:center;color:var(--muted);font-weight:700;margin-top:6px;">Waiting for everyone to pay…</div>`
+        }
+      </div>
+    </div>
+    ${modal}
+  `;
+}
+
+function openPayModal(member){
+  state.payModalFor = member;
+  state.selectedUpi = 'gpay';
+  render();
+}
+function closePayModal(){
+  state.payModalFor = null;
+  render();
+}
+function confirmPay(){
+  const member = state.payModalFor;
+  state.payments[member] = 'paid';
+  state.payModalFor = null;
+  render();
+  showToast(`Payment received from ${member}.`);
+}
+
+function renderPayModal(){
+  const member = state.payModalFor;
+  const share = perPersonShare();
+  const upiApps = [
+    {id:'gpay', label:'Google Pay', letter:'G', color:'#4285F4'},
+    {id:'phonepe', label:'PhonePe', letter:'P', color:'#5F259F'},
+    {id:'paytm', label:'Paytm', letter:'₹', color:'#00BAF2'},
+    {id:'bhim', label:'BHIM UPI', letter:'B', color:'#ED6E1D'},
+  ];
+  const opts = upiApps.map(a=>`
+    <div class="upi-opt ${state.selectedUpi===a.id?'selected':''}" onclick="state.selectedUpi='${a.id}';render()">
+      <span class="badge" style="background:${a.color}">${a.letter}</span>
+      ${a.label}
+    </div>
+  `).join('');
+
+  return `
+    <div class="modal-overlay" onclick="if(event.target===this)closePayModal()">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="l">Pay as</div>
+            <div class="name">${member}</div>
+          </div>
+          <div>
+            <div class="amt-lbl">Amount</div>
+            <div class="amt-val">₹${share}</div>
+          </div>
+        </div>
+        <div class="field-label">Choose UPI App</div>
+        <div class="upi-grid">${opts}</div>
+        <span class="field-label">UPI ID</span>
+        <input class="text-input" placeholder="yourname@okhdfc" style="margin-bottom:6px;">
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closePayModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmPay()">Pay ₹${share}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderConfirm(){
+  const allPaid = state.members.every(m=>state.payments[m]==='paid');
+  if(!allPaid){
+    return `
+      ${renderTopbar(cartItemCount())}
+      <div class="back-row" onclick="go('payment')">← Back to payment</div>
+      <div class="content">
+        <div class="confirm-wrap">
+          <div class="confirm-icon">⏳</div>
+          <h2>Waiting on payments</h2>
+          <p>Not everyone has paid yet. Head back to collect the remaining shares before placing the order.</p>
+        </div>
+      </div>
+    `;
+  }
+
+  const summaryRows = state.members.map(m=>`
+    <div class="status-row" style="margin-bottom:10px;">
+      <span class="who">${avatarHtml(m,28)} ${m}</span>
+      <span class="status-badge paid">✓ Paid • ₹${perPersonShare()}</span>
+    </div>
+  `).join('');
+
+  return `
+    ${renderTopbar(cartItemCount())}
+    <div class="step-eyebrow">STEP 5 OF 5</div>
+    <h2 class="screen-title">Order confirmation</h2>
+    <p class="screen-sub">Everyone's paid. You're ready to place the order.</p>
+    <div class="content">
+      <div class="confirm-wrap" style="padding-top:10px;padding-bottom:0;">
+        <div class="confirm-icon success">🎉</div>
+        <h2>Everyone has paid!</h2>
+        <p>Total of ₹${totalBill()} collected from ${state.members.length} member${state.members.length===1?'':'s'}.</p>
+      </div>
+      <div class="order-summary-box">
+        ${summaryRows}
+        <div class="bill-row total" style="margin-top:6px;"><span>Total bill</span><span>₹${totalBill()}</span></div>
+      </div>
+      <div class="section-pad">
+        <button class="btn btn-primary" style="width:100%;padding:18px;" onclick="placeOrder()">Place Order</button>
+      </div>
+    </div>
+  `;
+}
+
+function placeOrder(){
+  go('success');
+}
+
+function renderSuccess(){
+  return `
+    ${renderTopbar(null)}
+    <div class="content">
+      <div class="confirm-wrap" style="padding-top:60px;">
+        <div class="confirm-icon success">✅</div>
+        <h2>Order placed!</h2>
+        <p>${state.groupName} is on its way. We'll notify everyone in the group with live order updates.</p>
+      </div>
+      <div class="order-summary-box">
+        <div class="panel-title-row">📦 Order summary</div>
+        <div class="bill-row"><span>Group</span><span>${state.groupName}</span></div>
+        <div class="bill-row"><span>Members</span><span>${state.members.length}</span></div>
+        <div class="bill-row total"><span>Total paid</span><span>₹${totalBill()}</span></div>
+      </div>
+      <div class="footer-nav" style="justify-content:center;">
+        <button class="btn btn-outline" onclick="resetApp()">Start a new group order</button>
+      </div>
+    </div>
+  `;
+}
+
+function resetApp(){
+  state.screen='home';
+  state.groupName='Friday Night Feast';
+  state.members=['You','pooja','priya'];
+  state.cart={ You:{}, pooja:{}, priya:{} };
+  state.payments={};
+  state.payModalFor=null;
+  state.activeRestaurant='burger';
+  state.orderingAs='You';
+  state.inviteGenerated=false;
+  render();
+}
+
+function render(){
+  const app = document.getElementById('app');
+  let html = '';
+  switch(state.screen){
+    case 'home': html = renderHome(); break;
+    case 'create': html = renderCreateGroup(); break;
+    case 'menu': html = renderMenu(); break;
+    case 'cart': html = renderCart(); break;
+    case 'payment': html = renderPayment(); break;
+    case 'confirm': html = renderConfirm(); break;
+    case 'success': html = renderSuccess(); break;
+    default: html = renderHome();
+  }
+  app.innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
